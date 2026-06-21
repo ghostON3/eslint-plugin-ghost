@@ -54,6 +54,74 @@ individually.
 ships off by default because the "internal route" shape is project-specific —
 turn it on and adapt as needed.
 
+## Before / after
+
+What the plugin flags, and the fix it pushes you toward. These are the exact
+violations the e2e proof (`npm run proof`) lints out of `fixtures/`.
+
+```ts
+// ✗ no-process-env-in-method — config read deep inside behavior
+class PaymentService {
+  charge() {
+    const key = process.env.STRIPE_KEY; // ← error
+    return key ?? '';
+  }
+}
+
+// ✓ read config at the module boundary, inject it
+const STRIPE_KEY = process.env.STRIPE_KEY;
+class PaymentService {
+  constructor(private readonly key = STRIPE_KEY) {}
+  charge() {
+    return this.key ?? '';
+  }
+}
+```
+
+```ts
+// ✗ no-date-in-domain — ambient wall-clock read; can't be replayed
+function stampNow(): Date {
+  return new Date(); // ← error
+}
+
+// ✓ inject a clock so domain logic stays deterministic
+function stampNow(clock: Clock): Date {
+  return clock.now();
+}
+```
+
+```ts
+// ✗ no-catch-rewrap — original error (and its stack) is severed
+try {
+  JSON.parse(input);
+} catch (e) {
+  throw new Error('parse failed'); // ← warn
+}
+
+// ✓ chain the cause so the stack survives
+try {
+  JSON.parse(input);
+} catch (e) {
+  throw new Error('parse failed', { cause: e });
+}
+```
+
+```tsx
+// ✗ no-platform-branch — runtime platform fork inside render
+function Widget() {
+  if (Platform.OS === 'ios') return <View>ios</View>; // ← error
+  return <View>other</View>;
+}
+
+// ✓ split the file per platform — Widget.ios.tsx / Widget.web.tsx
+function Widget() {
+  return <View>ios</View>; // platform chosen by the bundler, not at runtime
+}
+```
+
+Run `npm run proof` to watch all of these get caught by the real ESLint engine
+end-to-end.
+
 ## Why these specific rules
 
 They came out of a large event-sourced TypeScript monorepo where the same
