@@ -1,0 +1,55 @@
+{
+  "name": "eslint-plugin-ghost",
+  "version": "0.1.0",
+  "description": "Architecture-enforcing ESLint rules: ban inline env/time, force error causality, keep platform branches and hardcoded copy out of your code.",
+  "keywords": [
+    "eslint",
+    "eslintplugin",
+    "eslint-plugin",
+    "architecture",
+    "static-analysis",
+    "clean-architecture",
+    "typescript"
+  ],
+  "author": "ghostON3",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ghostON3/eslint-plugin-ghost.git"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run build"
+  },
+  "peerDependencies": {
+    "eslint": ">=9.0.0"
+  },
+  "dependencies": {
+    "@typescript-eslint/utils": "^8.32.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "@typescript-eslint/parser": "^8.32.0",
+    "@typescript-eslint/rule-tester": "^8.32.0",
+    "eslint": "^9.27.0",
+    "typescript": "^5.9.0",
+    "vitest": "^2.1.9"
+  }
+}
